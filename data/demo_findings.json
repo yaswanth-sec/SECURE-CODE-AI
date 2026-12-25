@@ -1,0 +1,56 @@
+[
+  {
+    "id": "SQL-INJECTION-DEMO",
+    "severity": "CRITICAL",
+    "source": "SAST / Semgrep",
+    "title": "Potential unsafe SQL construction from untrusted input",
+    "file": "demo/app.py",
+    "line": 42,
+    "status": "Open"
+  },
+  {
+    "id": "COMMAND-INPUT-DEMO",
+    "severity": "HIGH",
+    "source": "SAST / Semgrep",
+    "title": "Untrusted input reaches a sensitive command API",
+    "file": "demo/service.py",
+    "line": 27,
+    "status": "Open"
+  },
+  {
+    "id": "DEPENDENCY-DEMO",
+    "severity": "HIGH",
+    "source": "SCA / Trivy",
+    "title": "Dependency requires security review",
+    "file": "requirements.txt",
+    "line": 1,
+    "status": "Open"
+  },
+  {
+    "id": "SECRET-DEMO",
+    "severity": "HIGH",
+    "source": "Secret Scanner / Gitleaks",
+    "title": "Potential hard-coded secret detected",
+    "file": "config/example.env",
+    "line": 4,
+    "status": "Open"
+  },
+  {
+    "id": "HEADER-DEMO",
+    "severity": "MEDIUM",
+    "source": "DAST / ZAP",
+    "title": "Security response header may be missing",
+    "file": "http://localhost",
+    "line": 1,
+    "status": "Open"
+  },
+  {
+    "id": "VALIDATION-DEMO",
+    "severity": "MEDIUM",
+    "source": "SAST / Semgrep",
+    "title": "Input validation should be strengthened",
+    "file": "demo/routes.js",
+    "line": 18,
+    "status": "Open"
+  }
+]

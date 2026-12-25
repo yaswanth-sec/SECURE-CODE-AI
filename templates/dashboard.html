@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SecureCode AI — Security Command Center</title>
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<aside class="sidebar">
+  <div class="logo"><span>SC</span> SecureCode AI</div>
+  <nav>
+    <a class="active" href="#overview">Overview</a>
+    <a href="#workspace">SAST &amp; DAST</a>
+    <a href="#findings">Findings Explorer</a>
+    <a href="#details">Finding Details &amp; AI</a>
+    <a href="#verify">Verify Fix</a>
+    <a href="#history">Scan History</a>
+  </nav>
+  <div class="side-bottom">
+    <button id="themeBtn" class="theme-switch" type="button">◐ Theme</button>
+    <a href="/logout">Sign out</a>
+  </div>
+</aside>
+
+<main class="main" id="overview">
+  <header>
+    <div>
+      <p class="eyebrow">DEFENSIVE APPLICATION SECURITY PLATFORM</p>
+      <h1>Welcome, {{ user.name }}</h1>
+      <p class="muted">{{ user.provider }} · {{ user.email }}</p>
+    </div>
+    <div id="statusBar" class="status-bar">
+      <span class="pill">Checking scanners...</span>
+    </div>
+  </header>
+
+  <section class="metrics">
+    <div class="metric"><span>Security Score</span><b id="mScore">--</b></div>
+    <div class="metric"><span>Total Findings</span><b id="mTotal">0</b></div>
+    <div class="metric"><span>Critical</span><b id="mCritical">0</b></div>
+    <div class="metric"><span>High</span><b id="mHigh">0</b></div>
+    <div class="metric"><span>Medium</span><b id="mMedium">0</b></div>
+    <div class="metric"><span>Low</span><b id="mLow">0</b></div>
+    <div class="metric"><span>Info</span><b id="mInfo">0</b></div>
+  </section>
+
+  <section id="workspace" class="workspace">
+    <div class="card">
+      <div class="card-head">
+        <div class="icon">S</div>
+        <div>
+          <h2>1. SAST — Source Code Scanner</h2>
+          <p class="muted">Supports ZIP, RAR, 7Z, TAR, TAR.GZ, individual/multiple source files, or folders.</p>
+        </div>
+      </div>
+      <label class="drop" id="drop">
+        <input id="fileInput" type="file" multiple>
+        <input id="folderInput" type="file" webkitdirectory directory multiple>
+        <strong id="dropTitle">Drop archives or source files here</strong>
+        <span id="dropSub">Or click to select .zip, .rar, .7z, .tar, .tar.gz, or source files</span>
+      </label>
+      <input id="projectName" type="text" placeholder="Project name (optional)">
+      <label class="check-row">
+        <input id="demoModeCheck" type="checkbox">
+        <span><strong>DEMO MODE</strong> (optional: preview sample dataset if no real SAST scanner is installed)</span>
+      </label>
+      <div class="btn-row">
+        <button id="scanBtn" class="primary" type="button">Run SAST Scan</button>
+        <button id="folderBtn" class="secondary" type="button">Select Folder</button>
+      </div>
+      <div id="scanMsg" class="msg"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div class="icon">D</div>
+        <div>
+          <h2>2. DAST — Authorized Public URL Scanner</h2>
+          <p class="muted">Safe passive/defensive checks on public HTTP/HTTPS URLs. Localhost &amp; private IPs are blocked.</p>
+        </div>
+      </div>
+      <div style="margin-top:14px">
+        <input id="webUrl" type="url" placeholder="https://example.com">
+      </div>
+      <label class="check-row">
+        <input id="authConfirmCheck" type="checkbox">
+        <span>I confirm that I own this application or have explicit authorization to perform defensive security testing against it.</span>
+      </label>
+      <div class="btn-row">
+        <button id="webBtn" class="primary" type="button">Start DAST Scan</button>
+        <button id="cancelDastBtn" class="danger hidden" type="button">Cancel Scan</button>
+      </div>
+      <div id="webMsg" class="msg"></div>
+      <div id="dastMeta" class="muted" style="margin-top:6px"></div>
+    </div>
+  </section>
+
+  <section id="findings" class="card">
+    <div class="section-title">
+      <div>
+        <p class="eyebrow">NORMALIZED FINDINGS EXPLORER</p>
+        <h2>Security Findings</h2>
+      </div>
+      <div class="toolbar">
+        <button id="batchAiBtn" class="secondary" type="button">Batch AI (Top 5)</button>
+        <a class="secondary" href="/api/report?format=pdf">PDF</a>
+        <a class="secondary" href="/api/report?format=json">JSON</a>
+        <a class="secondary" href="/api/report?format=csv">CSV</a>
+      </div>
+    </div>
+
+    <div class="filters-bar">
+      <select id="fSeverity">
+        <option value="">All Severities</option>
+        <option value="CRITICAL">Critical</option>
+        <option value="HIGH">High</option>
+        <option value="MEDIUM">Medium</option>
+        <option value="LOW">Low</option>
+        <option value="INFO">Info</option>
+      </select>
+      <select id="fScanner">
+        <option value="">All Scanners</option>
+      </select>
+      <select id="fLanguage">
+        <option value="">All Languages</option>
+      </select>
+      <select id="fStatus">
+        <option value="">All Statuses</option>
+        <option value="Open">Open</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Fixed">Fixed</option>
+        <option value="Verified">Verified</option>
+        <option value="False Positive">False Positive</option>
+      </select>
+      <input id="fSearch" type="text" placeholder="Search file, CWE, OWASP, title...">
+    </div>
+
+    <div id="findingsList" class="findings">
+      <p class="muted">Run a SAST or DAST scan to inspect findings.</p>
+    </div>
+  </section>
+
+  <section id="details" class="card">
+    <div class="section-title">
+      <div>
+        <p class="eyebrow">3. FINDING DETAILS &amp; LOCAL OLLAMA AI ANALYST</p>
+        <h2 id="detailTitle">Select a finding above</h2>
+      </div>
+      <div class="toolbar">
+        <select id="detailStatusSelect" style="width:auto">
+          <option value="Open">Open</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Fixed">Fixed</option>
+          <option value="Verified">Verified</option>
+          <option value="False Positive">False Positive</option>
+        </select>
+        <button id="analyzeBtn" class="primary" type="button" disabled>Analyze with Ollama</button>
+      </div>
+    </div>
+    <p id="detailMeta" class="muted">Scanner evidence and AI-generated remediation are kept strictly separate.</p>
+    <div class="details-grid">
+      <div>
+        <p class="eyebrow">SCANNER EVIDENCE &amp; DETAILS</p>
+        <div id="detailEvidence" class="code-box">Select any finding to view file, line, CWE/OWASP mapping, and scanner evidence.</div>
+      </div>
+      <div>
+        <p class="eyebrow">OLLAMA AI ANALYSIS &amp; REMEDIATION</p>
+        <div id="aiText" class="ai-box">Click "Analyze with Ollama" to generate a defensive explanation and safer code example.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="verify" class="card">
+    <div class="section-title">
+      <div>
+        <p class="eyebrow">VERIFY FIX WORKFLOW</p>
+        <h2>Scan Comparison</h2>
+      </div>
+      <button id="verifyBtn" class="secondary" type="button">Compare Latest with Previous Scan</button>
+    </div>
+    <div id="verifyBox" class="muted">Upload an updated project and run SAST again to automatically verify fixed vulnerabilities.</div>
+  </section>
+
+  <section id="history" class="card">
+    <div class="section-title">
+      <div>
+        <p class="eyebrow">PERSISTENT AUDIT &amp; SCAN HISTORY</p>
+        <h2>Recent Scans</h2>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Project / Target</th>
+            <th>Type</th>
+            <th>Scanner</th>
+            <th>Score</th>
+            <th>Findings</th>
+            <th>Verification</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr><td colspan="8" class="muted">No scans recorded yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script src="/static/js/app.js"></script>
+</body></html>
