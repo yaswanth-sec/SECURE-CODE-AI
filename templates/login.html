@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SecureCode AI — Secure Sign In</title>
+<link rel="stylesheet" href="/static/css/auth.css">
+</head>
+<body>
+<div class="theme"><button id="themeBtn" type="button">◐ Theme</button></div>
+<main class="auth-shell">
+  <section class="brand-panel">
+    <div class="brand-mark">SC</div>
+    <h1>SecureCode <span>AI</span></h1>
+    <p>Defensive Application Security Platform combining real SAST, authorized public-URL DAST, Fix Verification, and local Ollama AI remediation.</p>
+    <div class="trust"><b>✓</b> Real SAST &nbsp; <b>✓</b> Authorized DAST &nbsp; <b>✓</b> Email OTP &nbsp; <b>✓</b> Local AI</div>
+  </section>
+  <section class="auth-card">
+    <div class="tabs">
+      <button class="tab active" data-tab="login">Sign in</button>
+      <button class="tab" data-tab="register">Create account</button>
+    </div>
+
+    <div id="login" class="pane active">
+      <h2>Welcome back</h2>
+      <p class="muted">Sign in with your verified email, password, and one-time email code.</p>
+      {% if oauth_google or oauth_github %}
+      <div class="oauth-row">
+        {% if oauth_google %}<a class="oauth" href="/login/google">Continue with Google</a>{% endif %}
+        {% if oauth_github %}<a class="oauth" href="/login/github">Continue with GitHub</a>{% endif %}
+      </div>
+      <div class="or"><span>or continue with email OTP</span></div>
+      {% endif %}
+      <input id="loginEmail" type="email" placeholder="Verified email address" autocomplete="email">
+      <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+      <button class="primary" id="loginBtn" type="button">Send login OTP</button>
+      <div id="loginMsg" class="msg"></div>
+
+      <div id="loginOtpBox" class="verify hidden">
+        <p class="muted">Enter the 6-digit authentication code sent to your email.</p>
+        <input id="loginOtpCode" inputmode="numeric" maxlength="6" placeholder="6-digit login OTP">
+        <button class="primary" id="verifyLoginBtn" type="button">Verify & Sign in</button>
+        <button class="secondary" id="resendLoginBtn" type="button">Resend login code</button>
+        <div id="loginOtpMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <div id="register" class="pane">
+      <h2>Create your account</h2>
+      <p class="muted">A verification code will be sent to your email via SMTP.</p>
+      <input id="regName" type="text" placeholder="Full name" autocomplete="name">
+      <input id="regEmail" type="email" placeholder="Work or personal email address" autocomplete="email">
+      <input id="regPassword" type="password" placeholder="Password (8+ characters)" autocomplete="new-password">
+      <button class="primary" id="registerBtn" type="button">Send verification email</button>
+      <div id="regMsg" class="msg"></div>
+
+      <div id="verifyBox" class="verify hidden">
+        <p class="muted">Enter the 6-digit verification code from your inbox.</p>
+        <input id="verifyCode" inputmode="numeric" maxlength="6" placeholder="6-digit verification code">
+        <button class="primary" id="verifyBtn" type="button">Verify email & Activate</button>
+        <button class="secondary" id="resendRegBtn" type="button">Resend verification email</button>
+        <div id="verifyMsg" class="msg"></div>
+      </div>
+    </div>
+
+    <small class="privacy">
+      {% if not smtp_ready %}SMTP is not configured yet. Set SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, and SMTP_FROM in environment variables.{% else %}SMTP email verification & OTP login active.{% endif %}
+    </small>
+  </section>
+</main>
+<script src="/static/js/auth.js"></script>
+</body></html>
